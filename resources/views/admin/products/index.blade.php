@@ -1,16 +1,4 @@
-
 @extends('admin.layouts.app')
-@if (session('success'))
-    <div class="mb-4 rounded-lg bg-green-100 px-4 py-3 text-green-800">
-        {{ session('success') }}
-    </div>
-@endif
-
-@if (session('error'))
-    <div class="mb-4 rounded-lg bg-red-100 px-4 py-3 text-red-800">
-        {{ session('error') }}
-    </div>
-@endif
 
 @section('title', 'Data Produk - Kedai Jan Elon')
 
@@ -128,24 +116,36 @@
                         </td>
 
                         <td class="px-6 py-4">
-                            <div class="flex items-center gap-3">
-                                @if($product->image)
-                                    <img
-                                        src="{{ asset('storage/' . $product->image) }}"
-                                        alt="{{ $product->name }}"
-                                        class="w-12 h-12 rounded-lg object-cover"
-                                    >
-                                @else
-                                    <div class="w-12 h-12 rounded-lg bg-green-50 flex items-center justify-center">
-                                        <span class="material-symbols-outlined text-green-700">
-                                            inventory_2
+                            <div class="flex items-center gap-3 min-w-[200px]">
+
+                                <div class="relative w-14 h-14 flex-shrink-0 rounded-xl overflow-hidden bg-green-50">
+
+                                    @if($product->image)
+                                        <img
+                                            src="{{ asset('storage/' . $product->image) }}"
+                                            alt="{{ $product->name }}"
+                                            class="w-full h-full object-cover"
+                                            onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+                                        >
+                                    @endif
+
+                                    <div class="{{ $product->image ? 'hidden' : '' }} absolute inset-0 flex items-center justify-center bg-green-50">
+                                        <span class="material-symbols-outlined text-3xl text-green-700">
+                                            grocery
                                         </span>
                                     </div>
-                                @endif
 
-                                <span class="font-semibold text-gray-800">
-                                    {{ $product->name }}
-                                </span>
+                                </div>
+
+                                <div>
+                                    <p class="font-semibold text-gray-800">
+                                        {{ $product->name }}
+                                    </p>
+                                    <p class="text-xs text-gray-400 mt-1">
+                                        ID Produk: #{{ $product->id }}
+                                    </p>
+                                </div>
+
                             </div>
                         </td>
 

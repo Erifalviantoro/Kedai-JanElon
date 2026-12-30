@@ -12,6 +12,7 @@ use App\Http\Controllers\OrderController;
 use App\Http\Controllers\TestimonialController;
 use App\Http\Controllers\ComplaintController;
 use App\Http\Controllers\LoyaltyPointController;
+use App\Http\Controllers\LoyaltyVoucherController;
 
 use App\Http\Controllers\Admin\OrderManagementController;
 use App\Http\Controllers\Admin\DashboardController;
@@ -176,6 +177,36 @@ Route::middleware(['auth', 'pelanggan'])->group(function () {
 
     Route::get('/poin-saya', [LoyaltyPointController::class, 'index'])
         ->name('loyalty-points.index');
+    
+    Route::get('/voucher-saya', [LoyaltyVoucherController::class, 'index'])
+    ->name('loyalty-vouchers.index');
+
+    Route::post('/voucher-saya/tukar', [LoyaltyVoucherController::class, 'redeem'])
+    ->name('loyalty-vouchers.redeem');
+
+
+// PEMBATALAN PESANAN
+    Route::patch('/pesanan/{id}/batal', [OrderController::class, 'cancel'])
+    ->name('orders.cancel');
+
+    // Halaman pembayaran.
+    Route::get('/pembayaran/{id}', [CheckoutController::class, 'payment'])
+        ->name('checkout.payment');
+
+    // Mengirim bukti pembayaran.
+    Route::post('/pembayaran/{id}/bukti', [CheckoutController::class, 'submitPayment'])
+        ->name('checkout.submitPayment');
+
+
+    // Notifikasi pelanggan.
+    Route::get('/notifikasi', [\App\Http\Controllers\NotificationController::class, 'index'])
+        ->name('notifications.index');
+
+    Route::post('/notifikasi/{id}/baca', [\App\Http\Controllers\NotificationController::class, 'read'])
+        ->name('notifications.read');
+
+    Route::post('/notifikasi/baca-semua', [\App\Http\Controllers\NotificationController::class, 'readAll'])
+        ->name('notifications.readAll');
 
 });
 
@@ -377,6 +408,24 @@ Route::middleware(['auth', 'pengelola'])
 
         Route::get('/laporan-stok/cetak', [StockReportController::class, 'print'])
             ->name('stock-reports.print');
+        
+        // Verifikasi pembayaran.
+        Route::patch('/pesanan/{id}/pembayaran/verifikasi', [
+            OrderManagementController::class,
+            'verifyPayment'
+        ])->name('orders.verifyPayment');
+
+        // Menolak pembayaran.
+        Route::patch('/pesanan/{id}/pembayaran/tolak', [
+            OrderManagementController::class,
+            'rejectPayment'
+        ])->name('orders.rejectPayment');
+
+        // Konfirmasi pembayaran tunai.
+        Route::patch('/pesanan/{id}/pembayaran/tunai', [
+            OrderManagementController::class,
+            'confirmCashPayment'
+        ])->name('orders.confirmCashPayment');
 
     });
 

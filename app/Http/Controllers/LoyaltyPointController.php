@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\LoyaltyPoint;
-use Illuminate\Support\Facades\DB;
 
 class LoyaltyPointController extends Controller
 {
@@ -13,13 +12,17 @@ class LoyaltyPointController extends Controller
 
         // Menghitung total saldo poin pelanggan.
         $totalPoints = LoyaltyPoint::where('user_id', $userId)
-            ->selectRaw('COALESCE(SUM(
-                CASE
-                    WHEN type = "masuk" THEN points
-                    WHEN type = "keluar" THEN -points
-                    ELSE 0
-                END
-            ), 0) as total')
+            ->selectRaw("
+                COALESCE(SUM(
+                    CASE
+                        WHEN type IN ('masuk', 'registrasi')
+                            THEN points
+                        WHEN type = 'keluar'
+                            THEN -points
+                        ELSE 0
+                    END
+                ), 0) as total
+            ")
             ->value('total');
 
         // Mengambil riwayat poin pelanggan.

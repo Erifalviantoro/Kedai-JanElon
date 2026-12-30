@@ -1,4 +1,4 @@
-
+```blade
 @extends('public.layouts.app')
 
 @section('title', 'Checkout - Kedai Jan Elon')
@@ -24,9 +24,15 @@
         </div>
     @endif
 
+    @if (session('success'))
+        <div class="mb-6 rounded-lg bg-green-100 p-4 text-green-700">
+            {{ session('success') }}
+        </div>
+    @endif
+
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
 
-        {{-- Form Checkout --}}
+        {{-- FORM CHECKOUT --}}
         <div class="lg:col-span-2 bg-white rounded-xl shadow-sm border p-6">
 
             <h2 class="text-xl font-bold mb-6">Informasi Pesanan</h2>
@@ -34,6 +40,7 @@
             <form action="{{ route('checkout.store') }}" method="POST">
                 @csrf
 
+                {{-- NAMA PELANGGAN --}}
                 <div class="mb-6">
                     <label class="block font-semibold mb-2">
                         Nama Pelanggan
@@ -45,6 +52,7 @@
                            class="w-full rounded-lg border-gray-300 bg-gray-100">
                 </div>
 
+                {{-- JENIS PESANAN --}}
                 <div class="mb-6">
                     <label class="block font-semibold mb-3">
                         Jenis Pesanan
@@ -85,6 +93,7 @@
                     </div>
                 </div>
 
+                {{-- ALAMAT PENGIRIMAN --}}
                 <div id="address-field" class="mb-6 hidden">
                     <label class="block font-semibold mb-2">
                         Alamat Pengiriman
@@ -96,6 +105,98 @@
                               placeholder="Masukkan alamat lengkap...">{{ old('delivery_address') }}</textarea>
                 </div>
 
+                {{-- METODE PEMBAYARAN --}}
+                <div class="mb-6">
+                    <label class="block font-semibold mb-3">
+                        Metode Pembayaran
+                    </label>
+
+                    <div class="space-y-3">
+
+                        {{-- QRIS --}}
+                        <label class="flex items-start gap-3 border rounded-lg p-4 cursor-pointer hover:border-green-600">
+                            <input type="radio"
+                                   name="payment_method"
+                                   value="qris"
+                                   class="mt-1"
+                                   {{ old('payment_method', 'qris') == 'qris' ? 'checked' : '' }}>
+
+                            <div>
+                                <p class="font-semibold text-gray-800">
+                                    QRIS
+                                </p>
+                                <p class="text-sm text-gray-500">
+                                    Bayar menggunakan aplikasi pembayaran yang mendukung QRIS.
+                                </p>
+                            </div>
+                        </label>
+
+                        {{-- TRANSFER BANK --}}
+                        <label class="flex items-start gap-3 border rounded-lg p-4 cursor-pointer hover:border-green-600">
+                            <input type="radio"
+                                   name="payment_method"
+                                   value="transfer"
+                                   class="mt-1"
+                                   {{ old('payment_method') == 'transfer' ? 'checked' : '' }}>
+
+                            <div>
+                                <p class="font-semibold text-gray-800">
+                                    Transfer Bank
+                                </p>
+                                <p class="text-sm text-gray-500">
+                                    Pembayaran melalui transfer ke rekening resmi kedai.
+                                </p>
+                            </div>
+                        </label>
+
+                        {{-- TUNAI --}}
+                        <label class="flex items-start gap-3 border rounded-lg p-4 cursor-pointer hover:border-green-600">
+                            <input type="radio"
+                                   name="payment_method"
+                                   value="cash"
+                                   class="mt-1"
+                                   {{ old('payment_method') == 'cash' ? 'checked' : '' }}>
+
+                            <div>
+                                <p class="font-semibold text-gray-800">
+                                    Tunai / Cash
+                                </p>
+                                <p class="text-sm text-gray-500">
+                                    Pembayaran langsung di kedai dan hanya tersedia untuk pesanan pickup.
+                                </p>
+                            </div>
+                        </label>
+
+                    </div>
+
+                    <p class="text-xs text-gray-500 mt-3">
+                        Setelah pesanan dibuat, ikuti instruksi pembayaran pada halaman berikutnya.
+                    </p>
+                </div>
+
+                {{-- VOUCHER --}}
+                <div class="mb-6">
+                    <label class="block font-semibold mb-2">
+                        Kode Voucher
+                    </label>
+
+                    <input type="text"
+                           name="voucher_code"
+                           value="{{ old('voucher_code') }}"
+                           placeholder="Masukkan kode voucher Anda"
+                           class="w-full rounded-lg border-gray-300 uppercase focus:ring-green-600 focus:border-green-600">
+
+                    <p class="text-sm text-gray-500 mt-2">
+                        Masukkan kode voucher yang diperoleh dari penukaran poin loyalitas.
+                    </p>
+
+                    <a href="{{ route('loyalty-vouchers.index') }}"
+                       class="inline-block mt-2 text-sm text-green-700 hover:underline">
+                        Lihat Voucher Saya
+                    </a>
+                </div>
+
+                {{-- CATATAN --}}
                 <div class="mb-6">
                     <label class="block font-semibold mb-2">
                         Catatan Pesanan (Opsional)
@@ -107,6 +208,7 @@
                               placeholder="Tambahkan catatan jika diperlukan...">{{ old('notes') }}</textarea>
                 </div>
 
+                {{-- TOMBOL --}}
                 <button type="submit"
                         class="w-full bg-green-700 hover:bg-green-800 text-white font-bold py-3 rounded-lg">
                     Buat Pesanan
@@ -116,7 +218,7 @@
 
         </div>
 
-        {{-- Ringkasan Pesanan --}}
+        {{-- RINGKASAN PESANAN --}}
         <div class="bg-white rounded-xl shadow-sm border p-6 h-fit">
 
             <h2 class="text-xl font-bold mb-6">Ringkasan Pesanan</h2>
@@ -147,12 +249,16 @@
             </div>
 
             <div class="flex justify-between mt-6 pt-4 border-t">
-                <span class="font-bold text-lg">Total</span>
+                <span class="font-bold text-lg">Subtotal</span>
 
-                <span class="font-bold text-green-700 text-lg">
+                <span class="font-bold text-gray-800 text-lg">
                     Rp{{ number_format($total, 0, ',', '.') }}
                 </span>
             </div>
+
+            <p class="text-xs text-gray-500 mt-3">
+                Potongan voucher akan dihitung otomatis setelah kode voucher diperiksa saat pesanan dibuat.
+            </p>
 
             <a href="{{ route('cart.index') }}"
                class="block text-center mt-5 text-green-700 hover:underline">

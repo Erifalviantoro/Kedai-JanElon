@@ -5,9 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\OrderItem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
-use App\Models\OrderItem;
 
 class ProductManagementController extends Controller
 {
@@ -49,6 +49,12 @@ class ProductManagementController extends Controller
             'stock' => 'required|integer|min:0',
             'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'is_active' => 'required|boolean',
+        ], [
+            'image.image' => 'File yang diunggah harus berupa gambar.',
+            'image.mimes' => 'Format gambar harus JPG, JPEG, PNG, atau WEBP.',
+            'image.max' => 'Ukuran gambar maksimal 2 MB.',
+            'category_id.required' => 'Kategori produk wajib dipilih.',
+            'category_id.exists' => 'Kategori yang dipilih tidak ditemukan.',
         ]);
 
         if ($request->hasFile('image')) {
@@ -86,18 +92,32 @@ class ProductManagementController extends Controller
             'stock' => 'required|integer|min:0',
             'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'is_active' => 'required|boolean',
+        ], [
+            'image.image' => 'File yang diunggah harus berupa gambar.',
+            'image.mimes' => 'Format gambar harus JPG, JPEG, PNG, atau WEBP.',
+            'image.max' => 'Ukuran gambar maksimal 2 MB.',
         ]);
 
-        if ($request->hasFile('image')) {
-            if ($product->image) {
-                Storage::disk('public')->delete($product->image);
-            }
+        // Simpan foto baru terlebih dahulu.
+        $fotoLama = $product->image;
 
-            $validated['image'] = $request->file('image')
+        if ($request->hasFile('image')) {
+            $fotoBaru = $request->file('image')
                 ->store('products', 'public');
+
+            $validated['image'] = $fotoBaru;
         }
 
         $product->update($validated);
+
+        // Hapus foto lama setelah foto baru berhasil disimpan.
+        if (
+            $request->hasFile('image') &&
+            $fotoLama &&
+            $fotoLama !== $product->image
+        ) {
+            Storage::disk('public')->delete($fotoLama);
+        }
 
         return redirect()
             ->route('admin.products.index')
@@ -108,8 +128,10 @@ class ProductManagementController extends Controller
     {
         $product = Product::findOrFail($id);
 
-        // Periksa apakah produk pernah masuk ke pesanan
-        $pernahDipesan = OrderItem::where('product_id', $product->id)->exists();
+        $pernahDipesan = OrderItem::where(
+            'product_id',
+            $product->id
+        )->exists();
 
         if ($pernahDipesan) {
             return redirect()
@@ -117,7 +139,6 @@ class ProductManagementController extends Controller
                 ->with('error', 'Produk tidak dapat dihapus karena sudah pernah masuk dalam pesanan.');
         }
 
-        // Hapus gambar produk jika tersedia
         if ($product->image) {
             Storage::disk('public')->delete($product->image);
         }

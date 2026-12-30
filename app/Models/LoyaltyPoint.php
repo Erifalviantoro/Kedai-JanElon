@@ -15,6 +15,13 @@ class LoyaltyPoint extends Model
         'description',
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'points' => 'integer',
+        ];
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

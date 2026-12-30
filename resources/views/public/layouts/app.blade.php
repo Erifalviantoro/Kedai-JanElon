@@ -157,9 +157,40 @@
 
                 @auth
 
-                    <!-- NAMA PELANGGAN -->
-                    <a href="{{ route('profile.edit') }}"
-                       class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-lg text-on-surface font-semibold hover:bg-primary-tint transition">
+                    @if(Auth::user()->role === 'pelanggan')
+
+                        <!-- NOTIFIKASI -->
+                        <a href="{{ route('notifications.index') }}"
+                        class="relative inline-flex items-center justify-center w-11 h-11 rounded-xl text-primary hover:bg-primary-tint transition"
+                        title="Notifikasi">
+
+                            <span class="material-symbols-outlined text-2xl">
+                                notifications
+                            </span>
+
+                            @php
+                                $unreadNotificationsCount = Auth::user()
+                                    ->unreadNotifications()
+                                    ->count();
+                            @endphp
+
+                            @if($unreadNotificationsCount > 0)
+
+                                <span class="absolute -top-1 -right-1 min-w-5 h-5 px-1 flex items-center justify-center rounded-full bg-red-600 text-white text-xs font-bold border-2 border-white">
+
+                                    {{ $unreadNotificationsCount > 99 ? '99+' : $unreadNotificationsCount }}
+
+                                </span>
+
+                            @endif
+
+                        </a>
+
+                    @endif
+
+                    <!-- NAMA PENGGUNA -->
+                    <a href="{{ Auth::user()->role === 'pelanggan' ? route('profile.edit') : route('admin.dashboard') }}"
+                    class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-lg text-on-surface font-semibold hover:bg-primary-tint transition">
 
                         <span class="material-symbols-outlined text-primary">
                             person
@@ -193,7 +224,7 @@
 
                     <!-- LOGIN -->
                     <a href="{{ route('login') }}"
-                       class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-on-surface font-semibold hover:bg-primary-tint transition">
+                    class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-on-surface font-semibold hover:bg-primary-tint transition">
 
                         <span class="material-symbols-outlined">login</span>
                         Login
@@ -202,7 +233,7 @@
 
                     <!-- DAFTAR -->
                     <a href="{{ route('register') }}"
-                       class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-white font-bold hover:opacity-90 transition">
+                    class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-white font-bold hover:opacity-90 transition">
 
                         <span class="material-symbols-outlined">person_add</span>
                         Daftar
@@ -212,8 +243,6 @@
                 @endguest
 
             </div>
-
-        </div>
 
         <!-- BARIS BAWAH: MENU NAVIGASI -->
         <div class="py-3">
@@ -281,6 +310,15 @@
                         Poin Loyalitas
 
                     </a>
+
+                    <a href="{{ route('loyalty-vouchers.index') }}"
+                    class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-gray-700 hover:bg-green-50 hover:text-green-700 transition">
+                        <span class="material-symbols-outlined text-lg">
+                            redeem
+                        </span>
+                        Voucher Saya
+                    </a>
+
 
                     <!-- TESTIMONI -->
                     <a href="{{ route('testimonials.create') }}"

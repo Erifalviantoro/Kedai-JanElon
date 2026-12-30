@@ -1,5 +1,4 @@
-
-@extends('admin.layouts.app')
+ @extends('admin.layouts.app')
 
 @section('title', 'Dashboard Admin - Kedai Jan Elon')
 
@@ -14,7 +13,7 @@
     </p>
 </div>
 
-<!-- RINGKASAN PESANAN -->
+{{-- RINGKASAN PESANAN --}}
 <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-8">
 
     <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
@@ -63,73 +62,14 @@
 
 </div>
 
-<!-- PESANAN TERBARU -->
-<div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+{{-- PESANAN TERBARU --}}
+<div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden mb-8">
 
     <div class="p-6 border-b border-gray-100 flex justify-between items-center">
         <div>
             <h2 class="font-bold text-lg text-gray-800">
                 Pesanan Terbaru
             </h2>
-            {{-- PRODUK STOK MENIPIS --}}
-            <div class="mt-8 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
-
-                <div class="border-b border-gray-200 px-6 py-5">
-                    <h2 class="text-lg font-bold text-gray-800">
-                        Produk dengan Stok Menipis
-                    </h2>
-
-                    <p class="mt-1 text-sm text-gray-500">
-                        Daftar produk dengan persediaan 5 atau kurang.
-                    </p>
-                </div>
-
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left text-sm">
-
-                        <thead class="bg-gray-50 text-gray-600">
-                            <tr>
-                                <th class="px-6 py-4">No.</th>
-                                <th class="px-6 py-4">Nama Produk</th>
-                                <th class="px-6 py-4">Stok Tersisa</th>
-                                <th class="px-6 py-4">Status</th>
-                            </tr>
-                        </thead>
-
-                        <tbody class="divide-y divide-gray-100">
-
-                            @forelse ($stokMenipis as $index => $produk)
-                                <tr>
-                                    <td class="px-6 py-4">
-                                        {{ $index + 1 }}
-                                    </td>
-
-                                    <td class="px-6 py-4 font-medium text-gray-800">
-                                        {{ $produk->name }}
-                                    </td>
-
-                                    <td class="px-6 py-4">
-                                        {{ $produk->stock }}
-                                    </td>
-
-                                    <td class="px-6 py-4">
-                                        <span class="rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-700">
-                                            Stok Menipis
-                                        </span>
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="4" class="px-6 py-8 text-center text-gray-500">
-                                        Semua produk memiliki stok yang cukup.
-                                    </td>
-                                </tr>
-                            @endforelse
-
-                        </tbody>
-                    </table>
-                </div>
-            </div>
             <p class="text-sm text-gray-500 mt-1">
                 Lima pesanan yang terakhir masuk.
             </p>
@@ -154,9 +94,9 @@
                 </tr>
             </thead>
 
-            <tbody>
+            <tbody class="divide-y divide-gray-100">
                 @forelse($pesananTerbaru as $order)
-                    <tr class="border-t border-gray-100 hover:bg-gray-50">
+                    <tr class="hover:bg-gray-50">
                         <td class="px-6 py-4">{{ $loop->iteration }}</td>
 
                         <td class="px-6 py-4 font-semibold text-gray-800">
@@ -197,7 +137,60 @@
             </tbody>
         </table>
     </div>
+</div>
 
+{{-- PRODUK STOK MENIPIS --}}
+<div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+
+    <div class="px-6 py-5 border-b border-gray-100">
+        <h2 class="text-lg font-bold text-gray-800">
+            Produk dengan Stok Menipis
+        </h2>
+        <p class="mt-1 text-sm text-gray-500">
+            Daftar produk dengan persediaan 5 atau kurang.
+        </p>
+    </div>
+
+    <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+            <thead class="bg-gray-50 text-gray-600">
+                <tr>
+                    <th class="px-6 py-4">No.</th>
+                    <th class="px-6 py-4">Nama Produk</th>
+                    <th class="px-6 py-4">Stok Tersisa</th>
+                    <th class="px-6 py-4">Status</th>
+                </tr>
+            </thead>
+
+            <tbody class="divide-y divide-gray-100">
+                @forelse ($stokMenipis as $index => $produk)
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-6 py-4">{{ $index + 1 }}</td>
+
+                        <td class="px-6 py-4 font-medium text-gray-800">
+                            {{ $produk->name }}
+                        </td>
+
+                        <td class="px-6 py-4 font-semibold">
+                            {{ $produk->stock }}
+                        </td>
+
+                        <td class="px-6 py-4">
+                            <span class="rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-700">
+                                Stok Menipis
+                            </span>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="4" class="px-6 py-8 text-center text-gray-500">
+                            Semua produk memiliki stok yang cukup.
+                        </td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
 </div>
 
 @endsection

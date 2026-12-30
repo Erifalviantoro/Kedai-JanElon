@@ -1,4 +1,3 @@
-
 @extends('public.layouts.app')
 
 @section('title', 'Katalog Produk — Kedai Jan Elon')
@@ -103,21 +102,31 @@
                 <article class="bg-white rounded-xl border border-outline overflow-hidden hover:shadow-lg transition flex flex-col">
 
                     {{-- GAMBAR PRODUK --}}
-                    <div class="aspect-square bg-primary-tint">
+                    <div class="aspect-square bg-green-50 overflow-hidden relative">
 
                         @if ($product->image)
+
                             <img
-                                src="{{ asset('storage/'.$product->image) }}"
+                                src="{{ asset('storage/' . $product->image) }}"
                                 alt="{{ $product->name }}"
-                                class="w-full h-full object-cover"
+                                loading="lazy"
+                                class="w-full h-full object-cover transition duration-300 hover:scale-105"
+                                onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
                             >
-                        @else
-                            <div class="w-full h-full flex items-center justify-center">
-                                <span class="material-symbols-outlined text-primary text-6xl">
-                                    grocery
-                                </span>
-                            </div>
+
                         @endif
+
+                        <div class="{{ $product->image ? 'hidden' : '' }} absolute inset-0 flex flex-col items-center justify-center bg-green-50">
+
+                            <span class="material-symbols-outlined text-6xl text-green-700">
+                                grocery
+                            </span>
+
+                            <p class="text-xs text-green-700 mt-2 font-medium">
+                                Foto belum tersedia
+                            </p>
+
+                        </div>
 
                     </div>
 

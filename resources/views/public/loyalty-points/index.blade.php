@@ -77,7 +77,7 @@
                                 </td>
 
                                 <td class="px-6 py-4">
-                                    @if($item->type === 'masuk')
+                                    @if(in_array($item->type, ['masuk', 'registrasi']))
                                         <span class="px-3 py-1 rounded-full bg-green-100 text-green-700">
                                             Poin Masuk
                                         </span>
@@ -89,9 +89,9 @@
                                 </td>
 
                                 <td class="px-6 py-4 text-right font-semibold
-                                    {{ $item->type === 'masuk' ? 'text-green-600' : 'text-red-600' }}">
+                                   {{ in_array($item->type, ['masuk', 'registrasi']) ? 'text-green-600' : 'text-red-600' }} ">
 
-                                    {{ $item->type === 'masuk' ? '+' : '-' }}
+                                    {{ in_array($item->type, ['masuk', 'registrasi']) ? '+' : '-' }}
                                     {{ number_format($item->points, 0, ',', '.') }}
 
                                 </td>

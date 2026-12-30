@@ -29,7 +29,19 @@
                 {{-- Form --}}
                 <div class="px-8 pb-8">
 
-                    <x-validation-errors class="mb-4" />
+                    @if ($errors->any())
+                        <div class="mb-4 rounded-lg bg-red-50 border border-red-200 p-4">
+                            <div class="font-semibold text-red-700 mb-2">
+                                Terjadi kesalahan:
+                            </div>
+
+                            <ul class="list-disc list-inside text-sm text-red-600">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
 
                     <form method="POST" action="{{ route('register') }}">
                         @csrf

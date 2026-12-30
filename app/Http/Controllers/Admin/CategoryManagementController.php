@@ -4,9 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
-use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Database\QueryException;
 
 class CategoryManagementController extends Controller
 {
@@ -28,7 +28,12 @@ class CategoryManagementController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255|unique:categories,name',
-            'description' => 'nullable|string',
+            'description' => 'nullable|string|max:1000',
+        ], [
+            'name.required' => 'Nama kategori wajib diisi.',
+            'name.unique' => 'Nama kategori sudah digunakan.',
+            'name.max' => 'Nama kategori maksimal 255 karakter.',
+            'description.max' => 'Deskripsi maksimal 1000 karakter.',
         ]);
 
         Category::create($validated);
@@ -56,7 +61,12 @@ class CategoryManagementController extends Controller
                 'max:255',
                 Rule::unique('categories', 'name')->ignore($category->id),
             ],
-            'description' => 'nullable|string',
+            'description' => 'nullable|string|max:1000',
+        ], [
+            'name.required' => 'Nama kategori wajib diisi.',
+            'name.unique' => 'Nama kategori sudah digunakan.',
+            'name.max' => 'Nama kategori maksimal 255 karakter.',
+            'description.max' => 'Deskripsi maksimal 1000 karakter.',
         ]);
 
         $category->update($validated);
@@ -70,22 +80,24 @@ class CategoryManagementController extends Controller
     {
         $category = Category::findOrFail($id);
 
-        $memilikiProduk = Product::where(
-            'category_id',
-            $category->id
-        )->exists();
-
-        if ($memilikiProduk) {
+        if ($category->products()->exists()) {
             return redirect()
                 ->route('admin.categories.index')
                 ->with('error', 'Kategori tidak dapat dihapus karena masih memiliki produk.');
         }
 
-        $category->delete();
+        try {
+            $category->delete();
+        } catch (QueryException $e) {
+            return redirect()
+                ->route('admin.categories.index')
+                ->with('error', 'Kategori tidak dapat dihapus karena masih digunakan oleh data lain.');
+        }
 
         return redirect()
             ->route('admin.categories.index')
             ->with('success', 'Kategori berhasil dihapus.');
     }
 }
+
 

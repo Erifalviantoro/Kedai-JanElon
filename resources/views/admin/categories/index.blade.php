@@ -1,9 +1,35 @@
-
 @extends('admin.layouts.app')
+
+@section('title', 'Data Kategori - Kedai Jan Elon')
 
 @section('content')
 
 <div class="space-y-6">
+
+    {{-- Ringkasan Kategori --}}
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+        <div class="bg-white rounded-xl border border-gray-100 p-5 shadow-sm">
+            <p class="text-sm text-gray-500">Total Kategori</p>
+            <h3 class="text-2xl font-extrabold text-green-700 mt-2">
+                {{ $categories->total() }}
+            </h3>
+            <p class="text-xs text-gray-400 mt-1">
+                Kategori produk terdaftar
+            </p>
+        </div>
+
+        <div class="bg-white rounded-xl border border-gray-100 p-5 shadow-sm">
+            <p class="text-sm text-gray-500">Kategori Ditampilkan</p>
+            <h3 class="text-2xl font-extrabold text-gray-800 mt-2">
+                {{ $categories->count() }}
+            </h3>
+            <p class="text-xs text-gray-400 mt-1">
+                Pada halaman ini
+            </p>
+        </div>
+
+    </div>
 
     {{-- Header --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -127,4 +153,3 @@
 </div>
 
 @endsection
-
